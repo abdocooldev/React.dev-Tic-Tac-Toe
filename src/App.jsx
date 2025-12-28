@@ -89,6 +89,11 @@ export default function Game() {
   function toggleSort() {
     setReversed(!reversed);
   }
+  function handleReset() {
+    setHistory([Array(9).fill(null)]);
+    setCurrentMove(0);
+    setPos([null, null]);
+  }
   return (
     <div className="game">
       <div className="game-board">
@@ -98,6 +103,9 @@ export default function Game() {
           onPlay={handlePlay}
           lastPlayed={currentMove === history[0].length}
         />
+        <button className="reset" onClick={handleReset}>
+          Reset
+        </button>
       </div>
       <div className="game-info">
         <div className="sorting">
