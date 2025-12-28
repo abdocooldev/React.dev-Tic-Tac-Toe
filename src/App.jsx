@@ -12,13 +12,13 @@ function Board({ xIsNext, squares, lastPlayed, onPlay }) {
   const winnerInfo = calculateWinner(squares);
   const winningLine = winnerInfo?.line || [];
   const winner = winnerInfo?.winner;
-  function handleClick(i) {
+  function handleClick(i, position) {
     if (squares[i] || winner) {
       return;
     }
     const nextSquares = squares.slice();
     nextSquares[i] = xIsNext ? "X" : "O";
-    onPlay(nextSquares);
+    onPlay(nextSquares, position);
   }
   let status;
   if (winner) {
@@ -35,11 +35,12 @@ function Board({ xIsNext, squares, lastPlayed, onPlay }) {
         <div key={row} className="board-row">
           {[0, 1, 2].map((col) => {
             const index = row * 3 + col;
+            const position = [row + 1, col + 1];
             return (
               <Square
                 key={index}
                 value={squares[index]}
-                onSquareClick={() => handleClick(index)}
+                onSquareClick={() => handleClick(index, position)}
                 highlighted={winningLine.includes(index)}
               />
             );
@@ -55,22 +56,25 @@ export default function Game() {
   const currentSquares = history[currentMove];
   const [reversed, setReversed] = useState(false);
   const xIsNext = currentMove % 2 === 0;
-  function handlePlay(nextSquares) {
+  const [pos, setPos] = useState([null, null]);
+  function handlePlay(nextSquares, position) {
     const nextHistory = [...history.slice(0, currentMove + 1), nextSquares];
     setHistory(nextHistory);
     setCurrentMove(nextHistory.length - 1);
+    const nextPos = [...pos.slice(0, currentMove + 1), position];
+    setPos(nextPos);
   }
   function jumpTo(nextMove) {
     setCurrentMove(nextMove);
   }
   const moves = history.map((squares, move) => {
     let description;
-    if (move === currentMove) {
-      description = "You are at move #" + move;
-    } else if (move > 0) {
-      description = "Go to move #" + move;
-    } else {
+    if (move === 0) {
       description = "Go to game start";
+    } else if (move === currentMove) {
+      description = `You are at move #${move} (${pos[move][0]}, ${pos[move][1]})`;
+    } else if (move > 0) {
+      description = `Go to move #${move} (${pos[move][0]}, ${pos[move][1]})`;
     }
     return (
       <li key={move}>
